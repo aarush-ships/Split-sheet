@@ -2,10 +2,8 @@ package com.splitsheet.app.screenshots
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import androidx.compose.ui.graphics.asAndroidBitmap
+import android.view.View
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -51,7 +49,7 @@ class ScreenshotTest {
     @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
-    private val outDir = File("build/screenshots").apply { mkdirs() }
+    private val outDir = File(System.getProperty("screenshot.dir") ?: "build/screenshots").apply { mkdirs() }
 
     private fun waitForLedger() {
         compose.waitUntil(timeoutMillis = 30_000) {
@@ -61,25 +59,41 @@ class ScreenshotTest {
         compose.waitForIdle()
     }
 
-    /** Captures every window (app + any open sheet) and stacks them into one image. */
+    /** Draws every attached window (the app plus any open sheet or dialog) into one image. */
     private fun snap(name: String) {
         compose.waitForIdle()
-        Thread.sleep(300)
         compose.mainClock.advanceTimeBy(1_000)
         compose.waitForIdle()
-        val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes()
-        val bitmaps = roots.indices.mapNotNull { i ->
-            runCatching {
-                compose.onAllNodes(isRoot(), useUnmergedTree = true)[i].captureToImage().asAndroidBitmap()
-            }.getOrNull()
+        var saved = false
+        compose.runOnUiThread {
+            val roots = attachedRootViews().filter { it.isShown && it.width > 0 && it.height > 0 }
+                .ifEmpty { listOf(compose.activity.window.decorView) }
+            val w = roots.maxOf { it.width }
+            val h = roots.maxOf { it.height }
+            val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(out)
+            roots.forEach { v ->
+                val loc = IntArray(2).also { v.getLocationOnScreen(it) }
+                canvas.save()
+                canvas.translate(loc[0].toFloat(), loc[1].toFloat())
+                v.draw(canvas)
+                canvas.restore()
+            }
+            File(outDir, "$name.png").outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            saved = true
         }
-        if (bitmaps.isEmpty()) return
-        val w = bitmaps.maxOf { it.width }
-        val h = bitmaps.maxOf { it.height }
-        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(out)
-        bitmaps.forEach { b -> canvas.drawBitmap(b, 0f, (h - b.height).toFloat(), null) }
-        File(outDir, "$name.png").outputStream().use { out.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        println("Screenshot $name saved=$saved -> ${File(outDir, "$name.png").absolutePath}")
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun attachedRootViews(): List<View> = runCatching {
+        val wmgClass = Class.forName("android.view.WindowManagerGlobal")
+        val wmg = wmgClass.getMethod("getInstance").invoke(null)
+        val field = wmgClass.getDeclaredField("mViews").apply { isAccessible = true }
+        (field.get(wmg) as List<View>).toList()
+    }.getOrElse {
+        println("Could not list windows: $it")
+        emptyList()
     }
 
     @Test

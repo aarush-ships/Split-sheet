@@ -49,7 +49,12 @@ android {
   buildFeatures {
     compose = true
   }
-  testOptions { unitTests { isIncludeAndroidResources = true } }
+  testOptions {
+    unitTests {
+      isIncludeAndroidResources = true
+      all { it.systemProperty("screenshot.dir", "${project.layout.buildDirectory.get().asFile}/screenshots") }
+    }
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
