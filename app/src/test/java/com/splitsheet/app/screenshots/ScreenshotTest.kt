@@ -107,7 +107,11 @@ class ScreenshotTest {
     fun b_byPerson() {
         waitForLedger()
         compose.onNodeWithTag("tab_by_person").performScrollTo().performClick()
-        compose.waitForIdle()
+        // The selected tab is persisted to DataStore on a background thread; give it time to land.
+        repeat(10) {
+            Thread.sleep(300)
+            compose.waitForIdle()
+        }
         snap("02-by-person")
     }
 
