@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,10 +26,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.ViewColumn
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.CheckBox
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
@@ -46,6 +47,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,6 +74,7 @@ import com.example.engine.CurrencyCode
 import com.example.engine.ExpenseCategory
 import com.example.engine.ExpenseStatus
 import com.example.engine.LedgerTab
+import com.example.engine.MemberAvatarStyle
 import com.example.engine.OptionalColumn
 import com.example.engine.RecurrenceInterval
 import com.example.engine.SplitEngine
@@ -80,23 +83,24 @@ import com.example.ui.theme.SplitTheme
 import com.example.ui.theme.TabularAmountStyle
 import com.example.ui.theme.TabularDateStyle
 
-private val STICKY_TITLE_WIDTH = 178.dp
-private val COL_DATE_WIDTH = 86.dp
-private val COL_CATEGORY_WIDTH = 126.dp
-private val COL_PAYER_WIDTH = 118.dp
-private val COL_SPLIT_WIDTH = 104.dp
-private val COL_AMOUNT_WIDTH = 112.dp
-private val COL_STATUS_WIDTH = 132.dp
-private val COL_NET_WIDTH = 106.dp
-private val COL_METHOD_WIDTH = 92.dp
-private val COL_NOTES_WIDTH = 168.dp
-private val COL_CYCLE_WIDTH = 118.dp
-private val ROW_HEIGHT = 56.dp
+private val STICKY_TITLE_WIDTH = 188.dp
+private val COL_DATE_WIDTH = 96.dp
+private val COL_CATEGORY_WIDTH = 132.dp
+private val COL_PAYER_WIDTH = 132.dp
+private val COL_SPLIT_WIDTH = 108.dp
+private val COL_AMOUNT_WIDTH = 124.dp
+private val COL_STATUS_WIDTH = 136.dp
+private val COL_NET_WIDTH = 116.dp
+private val COL_METHOD_WIDTH = 96.dp
+private val COL_NOTES_WIDTH = 180.dp
+private val COL_CYCLE_WIDTH = 124.dp
+private val ROW_HEIGHT = 58.dp
 
 @Composable
 fun DatabaseViewToolbar(
     activeTab: LedgerTab,
     visibleColumns: Set<OptionalColumn>,
+    horizontalPadding: Dp,
     onSelectTab: (LedgerTab) -> Unit,
     onToggleColumn: (OptionalColumn) -> Unit,
     modifier: Modifier = Modifier
@@ -107,7 +111,7 @@ fun DatabaseViewToolbar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = horizontalPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -122,19 +126,20 @@ fun DatabaseViewToolbar(
                 val selected = tab == activeTab
                 Surface(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(9.dp))
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable { onSelectTab(tab) }
                         .testTag("tab_${tab.name.lowercase()}"),
-                    shape = RoundedCornerShape(9.dp),
-                    color = if (selected) c.primaryInk else c.elevatedCard,
-                    border = BorderStroke(0.75.dp, if (selected) c.primaryInk else c.divider)
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (selected) c.labelPrimary else c.bgSecondary,
+                    border = BorderStroke(0.5.dp, if (selected) c.labelPrimary else c.separatorOpaque)
                 ) {
                     Text(
                         text = tab.label,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                        color = if (selected) c.canvas else c.secondaryInk,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                        color = if (selected) c.bgPrimary else c.labelSecondary,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                     )
                 }
             }
@@ -144,34 +149,36 @@ fun DatabaseViewToolbar(
             Box {
                 Surface(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(9.dp))
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable { colMenuExpanded = true }
                         .testTag("columns_toggle_button"),
-                    shape = RoundedCornerShape(9.dp),
-                    color = if (visibleColumns.isNotEmpty()) c.accentSoft else c.elevatedCard,
-                    border = BorderStroke(0.75.dp, if (visibleColumns.isNotEmpty()) c.accent.copy(alpha = 0.4f) else c.divider)
+                    shape = RoundedCornerShape(8.dp),
+                    color = if (visibleColumns.isNotEmpty()) c.accentSoft else c.bgSecondary,
+                    border = BorderStroke(0.5.dp, if (visibleColumns.isNotEmpty()) c.accentBlue else c.separatorOpaque)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.ViewColumn,
                             contentDescription = "Toggle columns",
-                            tint = if (visibleColumns.isNotEmpty()) c.accent else c.secondaryInk,
+                            tint = if (visibleColumns.isNotEmpty()) c.accentBlue else c.labelSecondary,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = stringResource(R.string.action_columns),
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (visibleColumns.isNotEmpty()) c.accent else c.primaryInk
+                            color = if (visibleColumns.isNotEmpty()) c.accentBlue else c.labelPrimary
                         )
                     }
                 }
                 DropdownMenu(
                     expanded = colMenuExpanded,
-                    onDismissRequest = { colMenuExpanded = false }
+                    onDismissRequest = { colMenuExpanded = false },
+                    containerColor = c.bgElevated
                 ) {
                     OptionalColumn.entries.forEach { col ->
                         val checked = col in visibleColumns
@@ -182,7 +189,7 @@ fun DatabaseViewToolbar(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
                                     Checkbox(checked = checked, onCheckedChange = null)
-                                    Text(col.label, style = MaterialTheme.typography.bodyMedium)
+                                    Text(col.label, style = MaterialTheme.typography.bodyMedium, color = c.labelPrimary)
                                 }
                             },
                             onClick = { onToggleColumn(col) }
@@ -200,15 +207,17 @@ fun PersonFilterStrip(
     selectedPersonId: Long?,
     netByMember: Map<Long, Long>,
     currency: CurrencyCode,
+    horizontalPadding: Dp,
     onSelectPerson: (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val c = SplitTheme.colors
+    val memberStyle = SplitTheme.memberStyle
     Row(
         modifier = modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = horizontalPadding, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         members.forEach { member ->
@@ -216,33 +225,42 @@ fun PersonFilterStrip(
             val net = netByMember[member.id] ?: 0L
             Surface(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
+                    .minimumInteractiveComponentSize()
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable { onSelectPerson(member.id) }
                     .testTag("person_filter_${member.id}"),
-                shape = RoundedCornerShape(10.dp),
-                color = if (selected) c.accentSoft else c.elevatedCard,
-                border = BorderStroke(1.dp, if (selected) c.accent else c.divider)
+                shape = RoundedCornerShape(8.dp),
+                color = if (selected) c.accentSoft else c.bgSecondary,
+                border = BorderStroke(1.dp, if (selected) c.accentBlue else c.separatorOpaque)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    MemberAvatar(name = member.name, colorIndex = member.colorIndex, size = 24.dp)
+                    MemberAvatar(
+                        name = member.name,
+                        colorIndex = member.colorIndex,
+                        avatarPath = member.avatarPath,
+                        compact = true,
+                        isHighlighted = selected
+                    )
                     Column {
-                        Text(
-                            text = member.name,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = c.primaryInk
-                        )
+                        if (memberStyle != MemberAvatarStyle.NAME_PILL) {
+                            Text(
+                                text = member.name,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = c.labelPrimary
+                            )
+                        }
                         Text(
                             text = currency.format(net, showPlus = true),
-                            style = TabularDateStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
+                            style = TabularDateStyle,
                             color = when {
-                                net > 0L -> c.statusPill(ExpenseStatus.SETTLED).fg
-                                net < 0L -> c.statusPill(ExpenseStatus.FLAGGED).fg
-                                else -> c.secondaryInk
+                                net > 0L -> c.positiveText
+                                net < 0L -> c.negativeText
+                                else -> c.labelSecondary
                             }
                         )
                     }
@@ -264,6 +282,7 @@ fun NotionExpenseTable(
     viewTotalMinor: Long,
     viewSelfShareMinor: Long,
     viewUnsettledMinor: Long,
+    horizontalPadding: Dp,
     onRowInspect: (ExpenseFull) -> Unit,
     onRowToggleSelect: (Long) -> Unit,
     onTogglePin: (ExpenseFull) -> Unit,
@@ -282,21 +301,21 @@ fun NotionExpenseTable(
     val selectionMode = selectedIds.isNotEmpty()
 
     Column(modifier = modifier.fillMaxSize()) {
-        HorizontalDivider(thickness = 1.dp, color = c.divider)
+        HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
 
         TableHeaderRow(
             scrollState = sharedHScroll,
             visibleColumns = visibleColumns,
             showCycleCol = activeTab == LedgerTab.RECURRING
         )
-        HorizontalDivider(thickness = 1.dp, color = c.divider)
+        HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
 
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .testTag("ledger_table_list"),
-            contentPadding = PaddingValues(bottom = if (selectionMode) 88.dp else 16.dp)
+            contentPadding = PaddingValues(bottom = if (selectionMode) 96.dp else 16.dp)
         ) {
             if (rows.isEmpty()) {
                 item(key = "empty_state") {
@@ -310,18 +329,18 @@ fun NotionExpenseTable(
                         Icon(
                             imageVector = Icons.Outlined.ReceiptLong,
                             contentDescription = null,
-                            tint = c.secondaryInk.copy(alpha = 0.6f),
+                            tint = c.labelSecondary,
                             modifier = Modifier.size(36.dp)
                         )
                         Text(
                             text = stringResource(R.string.empty_ledger_title),
                             style = MaterialTheme.typography.titleMedium,
-                            color = c.primaryInk
+                            color = c.labelPrimary
                         )
                         Text(
                             text = stringResource(R.string.empty_ledger_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = c.secondaryInk,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = c.labelSecondary,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -352,7 +371,7 @@ fun NotionExpenseTable(
                         },
                         onGenerateNextCycle = { onGenerateNextCycle(row) }
                     )
-                    HorizontalDivider(thickness = 0.75.dp, color = c.divider)
+                    HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
                 }
             }
 
@@ -360,9 +379,9 @@ fun NotionExpenseTable(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp)
+                        .defaultMinSize(minHeight = 52.dp)
                         .clickable(onClick = onNewExpenseClick)
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = horizontalPadding, vertical = 12.dp)
                         .testTag("new_expense_ghost_row"),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -370,17 +389,17 @@ fun NotionExpenseTable(
                     Icon(
                         imageVector = Icons.Rounded.Add,
                         contentDescription = null,
-                        tint = c.accent,
+                        tint = c.accentBlue,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "+ ${stringResource(R.string.action_new_expense)}",
+                        text = stringResource(R.string.action_new_expense),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Medium,
-                        color = c.accent
+                        color = c.accentBlue
                     )
                 }
-                HorizontalDivider(thickness = 0.75.dp, color = c.divider)
+                HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
             }
         }
 
@@ -389,7 +408,8 @@ fun NotionExpenseTable(
             totalMinor = viewTotalMinor,
             selfShareMinor = viewSelfShareMinor,
             unsettledMinor = viewUnsettledMinor,
-            currency = currency
+            currency = currency,
+            horizontalPadding = horizontalPadding
         )
     }
 }
@@ -404,24 +424,24 @@ private fun TableHeaderRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(40.dp)
-            .background(c.tableHeader),
+            .height(44.dp)
+            .background(c.bgSecondary),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .width(STICKY_TITLE_WIDTH)
                 .fillMaxHeight()
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = 16.dp),
             contentAlignment = Alignment.CenterStart
         ) {
             Text(
-                text = "EXPENSE",
-                style = MaterialTheme.typography.labelSmall,
-                color = c.secondaryInk
+                text = "Expense",
+                style = MaterialTheme.typography.labelMedium,
+                color = c.labelSecondary
             )
         }
-        VerticalDivider(thickness = 1.dp, color = c.divider)
+        VerticalDivider(thickness = 1.dp, color = c.separatorOpaque)
         Row(
             modifier = Modifier
                 .weight(1f)
@@ -429,23 +449,23 @@ private fun TableHeaderRow(
                 .horizontalScroll(scrollState),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            HeaderCell("DATE", COL_DATE_WIDTH)
-            HeaderCell("CATEGORY", COL_CATEGORY_WIDTH)
-            HeaderCell("PAID BY", COL_PAYER_WIDTH)
-            HeaderCell("SPLIT", COL_SPLIT_WIDTH)
-            HeaderCell("AMOUNT", COL_AMOUNT_WIDTH, alignEnd = true)
-            HeaderCell("STATUS", COL_STATUS_WIDTH)
+            HeaderCell("Date", COL_DATE_WIDTH)
+            HeaderCell("Category", COL_CATEGORY_WIDTH)
+            HeaderCell("Paid by", COL_PAYER_WIDTH)
+            HeaderCell("Split", COL_SPLIT_WIDTH)
+            HeaderCell("Amount", COL_AMOUNT_WIDTH, alignEnd = true)
+            HeaderCell("Status", COL_STATUS_WIDTH)
             if (OptionalColumn.NET_IMPACT in visibleColumns) {
-                HeaderCell("YOUR NET", COL_NET_WIDTH, alignEnd = true)
+                HeaderCell("Your net", COL_NET_WIDTH, alignEnd = true)
             }
             if (OptionalColumn.PAYMENT_METHOD in visibleColumns) {
-                HeaderCell("METHOD", COL_METHOD_WIDTH)
+                HeaderCell("Method", COL_METHOD_WIDTH)
             }
             if (OptionalColumn.NOTES in visibleColumns) {
-                HeaderCell("NOTES", COL_NOTES_WIDTH)
+                HeaderCell("Notes", COL_NOTES_WIDTH)
             }
             if (showCycleCol) {
-                HeaderCell("CYCLE", COL_CYCLE_WIDTH)
+                HeaderCell("Cycle", COL_CYCLE_WIDTH)
             }
         }
     }
@@ -458,17 +478,17 @@ private fun HeaderCell(label: String, width: Dp, alignEnd: Boolean = false) {
         modifier = Modifier
             .width(width)
             .fillMaxHeight()
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 16.dp),
         contentAlignment = if (alignEnd) Alignment.CenterEnd else Alignment.CenterStart
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = c.secondaryInk,
+            style = MaterialTheme.typography.labelMedium,
+            color = c.labelSecondary,
             maxLines = 1
         )
     }
-    VerticalDivider(thickness = 0.5.dp, color = c.divider)
+    VerticalDivider(thickness = 0.5.dp, color = c.separatorOpaque)
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -495,7 +515,8 @@ private fun NotionExpenseRow(
     onGenerateNextCycle: () -> Unit
 ) {
     val c = SplitTheme.colors
-    val rowBg = if (isSelected) c.rowSelectedBg else c.canvas
+    val memberStyle = SplitTheme.memberStyle
+    val rowBg = if (isSelected) c.rowSelectedBg else c.bgPrimary
     val payer = memberById[row.expense.payerId]
     val participants = remember(row.expense.participantIdsPacked, allMemberIds) {
         SplitPayloadCodec.unpackIds(row.expense.participantIdsPacked).ifEmpty { allMemberIds }
@@ -522,47 +543,46 @@ private fun NotionExpenseRow(
                     onClick = { if (selectionMode) onToggleSelect() else onInspect() },
                     onLongClick = onToggleSelect
                 )
-                .padding(start = 8.dp, end = 10.dp),
+                .padding(start = 6.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             IconButton(
                 onClick = { if (selectionMode) onToggleSelect() else onTogglePin() },
-                modifier = Modifier.size(30.dp)
+                modifier = Modifier.size(44.dp)
             ) {
                 when {
                     isSelected -> Icon(
                         imageVector = Icons.Rounded.CheckBox,
                         contentDescription = "Selected",
-                        tint = c.accent,
+                        tint = c.accentBlue,
                         modifier = Modifier.size(18.dp)
                     )
                     selectionMode -> Icon(
                         imageVector = Icons.Rounded.CheckBoxOutlineBlank,
                         contentDescription = "Select row",
-                        tint = c.secondaryInk,
+                        tint = c.labelSecondary,
                         modifier = Modifier.size(18.dp)
                     )
                     row.expense.isPinned -> Icon(
                         imageVector = Icons.Rounded.PushPin,
                         contentDescription = "Unpin expense",
-                        tint = c.accent,
-                        modifier = Modifier.size(15.dp)
+                        tint = c.accentBlue,
+                        modifier = Modifier.size(16.dp)
                     )
                     else -> Icon(
                         imageVector = Icons.Rounded.PushPin,
                         contentDescription = "Pin expense",
-                        tint = c.secondaryInk.copy(alpha = 0.28f),
-                        modifier = Modifier.size(14.dp)
+                        tint = c.labelTertiary,
+                        modifier = Modifier.size(15.dp)
                     )
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = row.expense.title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = c.primaryInk,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = c.labelPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -572,35 +592,35 @@ private fun NotionExpenseRow(
                 if (hasMeta) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         if (row.expense.receiptPath != null) {
                             Icon(
                                 imageVector = Icons.Rounded.PhotoCamera,
                                 contentDescription = "Has receipt",
-                                tint = c.secondaryInk,
-                                modifier = Modifier.size(11.dp)
+                                tint = c.labelSecondary,
+                                modifier = Modifier.size(12.dp)
                             )
                         }
                         if (row.subItems.isNotEmpty()) {
                             Icon(
                                 imageVector = Icons.Rounded.Splitscreen,
                                 contentDescription = "Itemized receipt",
-                                tint = c.accent,
-                                modifier = Modifier.size(11.dp)
+                                tint = c.accentBlue,
+                                modifier = Modifier.size(12.dp)
                             )
                             Text(
                                 text = "${row.subItems.size} items",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = c.secondaryInk
+                                style = MaterialTheme.typography.bodySmall,
+                                color = c.labelSecondary
                             )
                         }
                         if (row.recurrenceEnum != RecurrenceInterval.NONE) {
                             Icon(
                                 imageVector = Icons.Rounded.Autorenew,
                                 contentDescription = "Recurring",
-                                tint = c.secondaryInk,
-                                modifier = Modifier.size(11.dp)
+                                tint = c.labelSecondary,
+                                modifier = Modifier.size(12.dp)
                             )
                         }
                     }
@@ -608,7 +628,7 @@ private fun NotionExpenseRow(
             }
         }
 
-        VerticalDivider(thickness = 1.dp, color = c.divider)
+        VerticalDivider(thickness = 1.dp, color = c.separatorOpaque)
 
         Row(
             modifier = Modifier
@@ -621,7 +641,7 @@ private fun NotionExpenseRow(
                 Text(
                     text = CodecEngine.formatShortDate(row.expense.dateEpochDay),
                     style = TabularDateStyle,
-                    color = c.secondaryInk,
+                    color = c.labelSecondary,
                     maxLines = 1
                 )
             }
@@ -630,9 +650,14 @@ private fun NotionExpenseRow(
                 Box {
                     CategoryPill(
                         category = row.categoryEnum,
+                        modifier = Modifier.minimumInteractiveComponentSize(),
                         onClick = { catMenu = true }
                     )
-                    DropdownMenu(expanded = catMenu, onDismissRequest = { catMenu = false }) {
+                    DropdownMenu(
+                        expanded = catMenu,
+                        onDismissRequest = { catMenu = false },
+                        containerColor = c.bgElevated
+                    ) {
                         ExpenseCategory.entries.forEach { cat ->
                             DropdownMenuItem(
                                 text = { CategoryPill(category = cat) },
@@ -650,27 +675,35 @@ private fun NotionExpenseRow(
                 Box {
                     Row(
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .clip(RoundedCornerShape(8.dp))
                             .clickable { payerMenu = true }
-                            .padding(horizontal = 4.dp, vertical = 4.dp),
+                            .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         MemberAvatar(
                             name = payer?.name ?: "?",
                             colorIndex = payer?.colorIndex ?: 0,
-                            size = 24.dp
+                            avatarPath = payer?.avatarPath,
+                            compact = true,
+                            isHighlighted = true
                         )
-                        Text(
-                            text = payer?.name ?: "Member",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Medium,
-                            color = c.primaryInk,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
+                        if (memberStyle != MemberAvatarStyle.NAME_PILL) {
+                            Text(
+                                text = payer?.name ?: "Member",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = c.labelPrimary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
-                    DropdownMenu(expanded = payerMenu, onDismissRequest = { payerMenu = false }) {
+                    DropdownMenu(
+                        expanded = payerMenu,
+                        onDismissRequest = { payerMenu = false },
+                        containerColor = c.bgElevated
+                    ) {
                         members.forEach { m ->
                             DropdownMenuItem(
                                 text = {
@@ -678,8 +711,16 @@ private fun NotionExpenseRow(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        MemberAvatar(name = m.name, colorIndex = m.colorIndex, size = 22.dp)
-                                        Text(m.name, style = MaterialTheme.typography.bodyMedium)
+                                        MemberAvatar(
+                                            name = m.name,
+                                            colorIndex = m.colorIndex,
+                                            avatarPath = m.avatarPath,
+                                            compact = true,
+                                            isHighlighted = m.id == row.expense.payerId
+                                        )
+                                        if (memberStyle != MemberAvatarStyle.NAME_PILL) {
+                                            Text(m.name, style = MaterialTheme.typography.bodyMedium, color = c.labelPrimary)
+                                        }
                                     }
                                 },
                                 onClick = {
@@ -697,12 +738,17 @@ private fun NotionExpenseRow(
                     SplitRulePill(
                         rule = row.ruleEnum,
                         memberCount = participants.size,
+                        modifier = Modifier.minimumInteractiveComponentSize(),
                         onClick = { splitMenu = true }
                     )
-                    DropdownMenu(expanded = splitMenu, onDismissRequest = { splitMenu = false }) {
+                    DropdownMenu(
+                        expanded = splitMenu,
+                        onDismissRequest = { splitMenu = false },
+                        containerColor = c.bgElevated
+                    ) {
                         SplitRule.entries.forEach { rule ->
                             DropdownMenuItem(
-                                text = { Text(rule.label, style = MaterialTheme.typography.bodyMedium) },
+                                text = { Text(rule.label, style = MaterialTheme.typography.bodyMedium, color = c.labelPrimary) },
                                 onClick = {
                                     splitMenu = false
                                     val debtor = if (rule == SplitRule.IOU) {
@@ -720,7 +766,7 @@ private fun NotionExpenseRow(
                 Text(
                     text = currency.format(row.effectiveAmountMinor),
                     style = TabularAmountStyle,
-                    color = if (row.statusEnum == ExpenseStatus.WAIVED) c.secondaryInk else c.primaryInk,
+                    color = if (row.statusEnum == ExpenseStatus.WAIVED) c.labelSecondary else c.labelPrimary,
                     maxLines = 1
                 )
             }
@@ -729,9 +775,14 @@ private fun NotionExpenseRow(
                 Box {
                     StatusPill(
                         status = row.statusEnum,
+                        modifier = Modifier.minimumInteractiveComponentSize(),
                         onClick = { statusMenu = true }
                     )
-                    DropdownMenu(expanded = statusMenu, onDismissRequest = { statusMenu = false }) {
+                    DropdownMenu(
+                        expanded = statusMenu,
+                        onDismissRequest = { statusMenu = false },
+                        containerColor = c.bgElevated
+                    ) {
                         ExpenseStatus.entries.forEach { st ->
                             DropdownMenuItem(
                                 text = { StatusPill(status = st) },
@@ -754,9 +805,9 @@ private fun NotionExpenseRow(
                         text = if (net == 0L) "—" else currency.format(net, showPlus = true),
                         style = TabularAmountStyle,
                         color = when {
-                            net > 0L -> c.statusPill(ExpenseStatus.SETTLED).fg
-                            net < 0L -> c.statusPill(ExpenseStatus.FLAGGED).fg
-                            else -> c.secondaryInk
+                            net > 0L -> c.positiveText
+                            net < 0L -> c.negativeText
+                            else -> c.labelSecondary
                         },
                         maxLines = 1
                     )
@@ -767,8 +818,8 @@ private fun NotionExpenseRow(
                 TableCell(COL_METHOD_WIDTH) {
                     Text(
                         text = row.methodEnum.label,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.secondaryInk,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.labelSecondary,
                         maxLines = 1
                     )
                 }
@@ -778,8 +829,8 @@ private fun NotionExpenseRow(
                 TableCell(COL_NOTES_WIDTH) {
                     Text(
                         text = row.expense.notes.ifBlank { "—" },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.secondaryInk,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.labelSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -790,16 +841,17 @@ private fun NotionExpenseRow(
                 TableCell(COL_CYCLE_WIDTH) {
                     Surface(
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .clip(RoundedCornerShape(8.dp))
                             .clickable(onClick = onGenerateNextCycle),
                         shape = RoundedCornerShape(8.dp),
                         color = c.accentSoft
                     ) {
                         Text(
-                            text = "Next Cycle",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = c.accent,
-                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                            text = "Next cycle",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = c.accentBlue,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                         )
                     }
                 }
@@ -819,12 +871,12 @@ private fun TableCell(
         modifier = Modifier
             .width(width)
             .fillMaxHeight()
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = if (alignEnd) Alignment.CenterEnd else Alignment.CenterStart
     ) {
         content()
     }
-    VerticalDivider(thickness = 0.5.dp, color = c.divider)
+    VerticalDivider(thickness = 0.5.dp, color = c.separatorOpaque)
 }
 
 @Composable
@@ -833,29 +885,25 @@ private fun SummaryFooterBar(
     totalMinor: Long,
     selfShareMinor: Long,
     unsettledMinor: Long,
-    currency: CurrencyCode
+    currency: CurrencyCode,
+    horizontalPadding: Dp
 ) {
     val c = SplitTheme.colors
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("summary_footer_bar"),
-        color = c.tableHeader,
-        border = BorderStroke(1.dp, c.divider)
-    ) {
+    Column(modifier = Modifier.fillMaxWidth().background(c.bgSecondary).testTag("summary_footer_bar")) {
+        HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = horizontalPadding, vertical = 12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            FooterMetric(label = "TOTAL ($rowCount)", value = currency.format(totalMinor), valueColor = c.primaryInk)
-            FooterMetric(label = "YOUR SHARE", value = currency.format(selfShareMinor), valueColor = c.primaryInk)
+            FooterMetric(label = "Total ($rowCount)", value = currency.format(totalMinor), valueColor = c.labelPrimary)
+            FooterMetric(label = "Your share", value = currency.format(selfShareMinor), valueColor = c.labelPrimary)
             FooterMetric(
-                label = "UNSETTLED",
+                label = "Unsettled",
                 value = currency.format(unsettledMinor),
-                valueColor = if (unsettledMinor > 0L) c.statusPill(ExpenseStatus.PENDING).fg else c.statusPill(ExpenseStatus.SETTLED).fg
+                valueColor = if (unsettledMinor > 0L) c.warningText else c.positiveText
             )
         }
     }
@@ -865,7 +913,7 @@ private fun SummaryFooterBar(
 private fun FooterMetric(label: String, value: String, valueColor: Color) {
     val c = SplitTheme.colors
     Column {
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = c.secondaryInk)
+        Text(text = label, style = MaterialTheme.typography.labelMedium, color = c.labelSecondary)
         Text(text = value, style = TabularAmountStyle, color = valueColor)
     }
 }
@@ -875,14 +923,16 @@ fun SettlementsHistoryList(
     settlements: List<SettlementEntity>,
     members: List<MemberEntity>,
     currency: CurrencyCode,
+    horizontalPadding: Dp,
     onDeleteSettlement: (SettlementEntity) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val c = SplitTheme.colors
+    val memberStyle = SplitTheme.memberStyle
     val byId = remember(members) { members.associateBy { it.id } }
 
     Column(modifier = modifier.fillMaxSize()) {
-        HorizontalDivider(thickness = 1.dp, color = c.divider)
+        HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
         if (settlements.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -891,82 +941,93 @@ fun SettlementsHistoryList(
                 Text(
                     text = "No settlements recorded yet.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = c.secondaryInk
+                    color = c.labelSecondary
                 )
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                contentPadding = PaddingValues(bottom = 24.dp)
             ) {
                 items(settlements, key = { it.id }) { tx ->
                     val from = byId[tx.fromMemberId]
                     val to = byId[tx.toMemberId]
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        color = c.elevatedCard,
-                        border = BorderStroke(1.dp, c.divider)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 60.dp)
+                            .padding(horizontal = horizontalPadding, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            MemberAvatar(name = from?.name ?: "?", colorIndex = from?.colorIndex ?: 0, size = 28.dp)
-                            Column(modifier = Modifier.weight(1f)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                ) {
+                        MemberAvatar(
+                            name = from?.name ?: "?",
+                            colorIndex = from?.colorIndex ?: 0,
+                            avatarPath = from?.avatarPath,
+                            isHighlighted = true
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                if (memberStyle != MemberAvatarStyle.NAME_PILL) {
                                     Text(
                                         text = from?.name ?: "Member",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = c.primaryInk
-                                    )
-                                    Icon(
-                                        imageVector = Icons.Rounded.ArrowForward,
-                                        contentDescription = "paid",
-                                        tint = c.secondaryInk,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Text(
-                                        text = to?.name ?: "Member",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = c.primaryInk
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = c.labelPrimary
                                     )
                                 }
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                    contentDescription = "paid",
+                                    tint = c.labelSecondary,
+                                    modifier = Modifier.size(14.dp)
+                                )
                                 Text(
-                                    text = "${CodecEngine.formatShortDate(tx.dateEpochDay)} • ${tx.note.ifBlank { "Settlement" }}",
-                                    style = TabularDateStyle,
-                                    color = c.secondaryInk,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    text = to?.name ?: "Member",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = c.labelPrimary
                                 )
                             }
-                            Text(
-                                text = currency.format(tx.amountMinor),
-                                style = TabularAmountStyle,
-                                color = c.statusPill(ExpenseStatus.SETTLED).fg
-                            )
-                            IconButton(
-                                onClick = { onDeleteSettlement(tx) },
-                                modifier = Modifier.size(36.dp)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.DeleteOutline,
-                                    contentDescription = "Delete settlement",
-                                    tint = c.secondaryInk,
-                                    modifier = Modifier.size(18.dp)
+                                Text(
+                                    text = CodecEngine.formatShortDate(tx.dateEpochDay),
+                                    style = TabularDateStyle,
+                                    color = c.labelSecondary
                                 )
+                                if (tx.note.isNotBlank()) {
+                                    Text(
+                                        text = tx.note,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = c.labelSecondary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                         }
+                        Text(
+                            text = currency.format(tx.amountMinor),
+                            style = TabularAmountStyle,
+                            color = c.positiveText
+                        )
+                        IconButton(
+                            onClick = { onDeleteSettlement(tx) },
+                            modifier = Modifier.size(44.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.DeleteOutline,
+                                contentDescription = "Delete settlement",
+                                tint = c.labelSecondary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
+                    HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
                 }
             }
         }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,6 +47,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,7 +61,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -81,6 +82,7 @@ import com.example.engine.ExpenseCalcInput
 import com.example.engine.ExpenseCategory
 import com.example.engine.ExpenseStatus
 import com.example.engine.ItemizedLine
+import com.example.engine.MemberAvatarStyle
 import com.example.engine.PaymentMethod
 import com.example.engine.RecurrenceInterval
 import com.example.engine.SplitEngine
@@ -124,6 +126,7 @@ fun ExpenseInspectorSheet(
     onRemoveReceipt: () -> Unit
 ) {
     val c = SplitTheme.colors
+    val memberStyle = SplitTheme.memberStyle
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val allMemberIds = remember(members) { members.map { it.id } }
 
@@ -232,8 +235,9 @@ fun ExpenseInspectorSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = c.canvas,
-        contentColor = c.primaryInk
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+        containerColor = c.bgElevated,
+        contentColor = c.labelPrimary
     ) {
         Column(
             modifier = Modifier
@@ -242,7 +246,7 @@ fun ExpenseInspectorSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -250,16 +254,21 @@ fun ExpenseInspectorSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Expense Inspector",
+                    text = "Expense details",
                     style = MaterialTheme.typography.titleLarge,
-                    color = c.primaryInk
+                    color = c.labelPrimary
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    IconButton(onClick = onDelete, modifier = Modifier.testTag("inspector_delete_button")) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = onDelete,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .testTag("inspector_delete_button")
+                    ) {
                         Icon(
                             imageVector = Icons.Rounded.DeleteOutline,
                             contentDescription = "Delete expense",
-                            tint = c.statusPill(ExpenseStatus.FLAGGED).fg
+                            tint = c.negativeText
                         )
                     }
                     Button(
@@ -271,10 +280,12 @@ fun ExpenseInspectorSheet(
                             )
                             onDismiss()
                         },
-                        modifier = Modifier.testTag("inspector_save_button"),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = Color.White),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 44.dp)
+                            .testTag("inspector_save_button"),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = c.accentBlue, contentColor = c.onAccent),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                         elevation = null
                     ) {
                         Text("Save", fontWeight = FontWeight.SemiBold)
@@ -294,7 +305,7 @@ fun ExpenseInspectorSheet(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedTextField(
@@ -306,234 +317,282 @@ fun ExpenseInspectorSheet(
                     label = { Text("Amount (${currency.symbol})") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    textStyle = TabularAmountStyle.copy(color = c.primaryInk),
+                    textStyle = TabularAmountStyle.copy(color = c.labelPrimary),
                     modifier = Modifier
                         .weight(1f)
                         .testTag("inspector_amount_input")
                 )
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = c.elevatedCard,
-                    border = BorderStroke(1.dp, c.divider)
+                    shape = RoundedCornerShape(8.dp),
+                    color = c.bgSecondary,
+                    border = BorderStroke(1.dp, c.separatorOpaque)
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = { dateEpochDay -= 1 }) { Text("-1d") }
+                        TextButton(onClick = { dateEpochDay -= 1 }) { Text("-1d", color = c.accentBlue) }
                         Text(
                             text = CodecEngine.formatShortDate(dateEpochDay),
                             style = TabularDateStyle,
-                            color = c.primaryInk
+                            color = c.labelPrimary
                         )
-                        TextButton(onClick = { dateEpochDay += 1 }) { Text("+1d") }
+                        TextButton(onClick = { dateEpochDay += 1 }) { Text("+1d", color = c.accentBlue) }
                     }
                 }
             }
 
-            InspectorSectionLabel("Status")
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ExpenseStatus.entries.forEach { st ->
-                    val active = st == status
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(if (active) 1.5.dp else 0.dp, if (active) c.accent else Color.Transparent)
-                    ) {
-                        StatusPill(status = st, onClick = { status = st })
-                    }
-                }
-            }
-
-            InspectorSectionLabel("Category")
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ExpenseCategory.entries.forEach { cat ->
-                    val active = cat == category
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(if (active) 1.5.dp else 0.dp, if (active) c.accent else Color.Transparent)
-                    ) {
-                        CategoryPill(category = cat, onClick = { category = cat })
-                    }
-                }
-            }
-
-            InspectorSectionLabel("Paid By")
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                members.forEach { m ->
-                    val active = m.id == payerId
-                    Surface(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .clickable { payerId = m.id },
-                        shape = RoundedCornerShape(10.dp),
-                        color = if (active) c.accentSoft else c.elevatedCard,
-                        border = BorderStroke(1.dp, if (active) c.accent else c.divider)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                InspectorSectionLabel("Status")
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ExpenseStatus.entries.forEach { st ->
+                        val active = st == status
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = c.transparent,
+                            border = BorderStroke(if (active) 1.5.dp else 0.dp, if (active) c.accentBlue else c.transparent)
                         ) {
-                            MemberAvatar(name = m.name, colorIndex = m.colorIndex, size = 22.dp)
-                            Text(m.name, style = MaterialTheme.typography.labelMedium, color = c.primaryInk)
+                            StatusPill(
+                                status = st,
+                                modifier = Modifier.minimumInteractiveComponentSize(),
+                                onClick = { status = st }
+                            )
                         }
                     }
                 }
             }
 
-            InspectorSectionLabel("Split Rule")
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                SplitRule.entries.forEach { r ->
-                    val active = r == splitRule
-                    Surface(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(9.dp))
-                            .clickable { splitRule = r },
-                        shape = RoundedCornerShape(9.dp),
-                        color = if (active) c.primaryInk else c.elevatedCard,
-                        border = BorderStroke(0.75.dp, if (active) c.primaryInk else c.divider)
-                    ) {
-                        Text(
-                            text = r.label,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (active) c.canvas else c.secondaryInk,
-                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
-                        )
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                InspectorSectionLabel("Category")
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ExpenseCategory.entries.forEach { cat ->
+                        val active = cat == category
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = c.transparent,
+                            border = BorderStroke(if (active) 1.5.dp else 0.dp, if (active) c.accentBlue else c.transparent)
+                        ) {
+                            CategoryPill(
+                                category = cat,
+                                modifier = Modifier.minimumInteractiveComponentSize(),
+                                onClick = { category = cat }
+                            )
+                        }
                     }
                 }
             }
 
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                color = c.elevatedCard,
-                border = BorderStroke(1.dp, c.divider)
-            ) {
-                Column(
-                    modifier = Modifier.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                InspectorSectionLabel("Paid by")
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     members.forEach { m ->
-                        val included = m.id in participants
-                        val share = liveShares[m.id] ?: 0L
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                        val active = m.id == payerId
+                        Surface(
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { payerId = m.id },
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (active) c.accentSoft else c.bgSecondary,
+                            border = BorderStroke(1.dp, if (active) c.accentBlue else c.separatorOpaque)
                         ) {
                             Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable {
-                                        if (splitRule == SplitRule.IOU) {
-                                            iouDebtorId = m.id
-                                            if (m.id !in participants) participants = participants + m.id
-                                        } else {
-                                            participants = if (included && participants.size > 1) {
-                                                participants - m.id
-                                            } else if (!included) {
-                                                participants + m.id
-                                            } else participants
-                                        }
-                                    }
-                                    .padding(vertical = 4.dp, horizontal = 4.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                MemberAvatar(name = m.name, colorIndex = m.colorIndex, size = 24.dp)
-                                Text(
-                                    text = m.name,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = if (included || (splitRule == SplitRule.IOU && iouDebtorId == m.id)) c.primaryInk else c.secondaryInk
+                                MemberAvatar(
+                                    name = m.name,
+                                    colorIndex = m.colorIndex,
+                                    avatarPath = m.avatarPath,
+                                    compact = true,
+                                    isHighlighted = active
                                 )
-                                if (splitRule == SplitRule.IOU && iouDebtorId == m.id) {
-                                    SemanticPill(text = "Owes 100%", colors = c.splitRulePill(SplitRule.IOU))
+                                if (memberStyle != MemberAvatarStyle.NAME_PILL) {
+                                    Text(m.name, style = MaterialTheme.typography.labelMedium, color = c.labelPrimary)
                                 }
-                            }
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                if (included && row.subItems.isEmpty() &&
-                                    (splitRule == SplitRule.EXACT || splitRule == SplitRule.PERCENTAGE || splitRule == SplitRule.RATIO)
-                                ) {
-                                    val suffix = when (splitRule) {
-                                        SplitRule.PERCENTAGE -> "%"
-                                        SplitRule.RATIO -> "x"
-                                        else -> currency.symbol
-                                    }
-                                    OutlinedTextField(
-                                        value = weightInputs[m.id].orEmpty(),
-                                        onValueChange = { weightInputs[m.id] = it },
-                                        singleLine = true,
-                                        placeholder = { Text(suffix) },
-                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                        modifier = Modifier.width(86.dp)
-                                    )
-                                }
-                                Text(
-                                    text = currency.format(share),
-                                    style = TabularAmountStyle,
-                                    color = c.primaryInk
-                                )
                             }
                         }
                     }
                 }
             }
 
-            HorizontalDivider(color = c.divider)
-            InspectorSectionLabel("Itemized Receipt Splitter")
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.subItems.forEach { item ->
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                InspectorSectionLabel("Split rule")
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SplitRule.entries.forEach { r ->
+                        val active = r == splitRule
+                        Surface(
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { splitRule = r },
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (active) c.labelPrimary else c.bgSecondary,
+                            border = BorderStroke(0.5.dp, if (active) c.labelPrimary else c.separatorOpaque)
+                        ) {
+                            Text(
+                                text = r.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (active) c.bgPrimary else c.labelSecondary,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
+                }
+
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = c.bgSecondary,
+                    border = BorderStroke(0.5.dp, c.separatorOpaque)
+                ) {
+                    Column {
+                        members.forEachIndexed { idx, m ->
+                            val included = m.id in participants
+                            val share = liveShares[m.id] ?: 0L
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = 52.dp)
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .clickable {
+                                            if (splitRule == SplitRule.IOU) {
+                                                iouDebtorId = m.id
+                                                if (m.id !in participants) participants = participants + m.id
+                                            } else {
+                                                participants = if (included && participants.size > 1) {
+                                                    participants - m.id
+                                                } else if (!included) {
+                                                    participants + m.id
+                                                } else participants
+                                            }
+                                        }
+                                        .padding(vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    MemberAvatar(
+                                        name = m.name,
+                                        colorIndex = m.colorIndex,
+                                        avatarPath = m.avatarPath,
+                                        compact = true,
+                                        isHighlighted = m.id == payerId
+                                    )
+                                    if (memberStyle != MemberAvatarStyle.NAME_PILL) {
+                                        Text(
+                                            text = m.name,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = if (included || (splitRule == SplitRule.IOU && iouDebtorId == m.id)) c.labelPrimary else c.labelSecondary
+                                        )
+                                    }
+                                    if (splitRule == SplitRule.IOU && iouDebtorId == m.id) {
+                                        SemanticPill(text = "Owes 100%", colors = c.splitRulePill(SplitRule.IOU))
+                                    }
+                                }
+
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    if (included && row.subItems.isEmpty() &&
+                                        (splitRule == SplitRule.EXACT || splitRule == SplitRule.PERCENTAGE || splitRule == SplitRule.RATIO)
+                                    ) {
+                                        val suffix = when (splitRule) {
+                                            SplitRule.PERCENTAGE -> "%"
+                                            SplitRule.RATIO -> "x"
+                                            else -> currency.symbol
+                                        }
+                                        OutlinedTextField(
+                                            value = weightInputs[m.id].orEmpty(),
+                                            onValueChange = { weightInputs[m.id] = it },
+                                            singleLine = true,
+                                            placeholder = { Text(suffix) },
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                            modifier = Modifier.width(86.dp)
+                                        )
+                                    }
+                                    Text(
+                                        text = currency.format(share),
+                                        style = TabularAmountStyle,
+                                        color = c.labelPrimary
+                                    )
+                                }
+                            }
+                            if (idx < members.lastIndex) {
+                                HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
+                            }
+                        }
+                    }
+                }
+            }
+
+            HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                InspectorSectionLabel("Itemized receipt splitter")
+                if (row.subItems.isNotEmpty()) {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(10.dp),
-                        color = c.elevatedCard,
-                        border = BorderStroke(0.75.dp, c.divider)
+                        shape = RoundedCornerShape(12.dp),
+                        color = c.bgSecondary,
+                        border = BorderStroke(0.5.dp, c.separatorOpaque)
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(item.title, style = MaterialTheme.typography.bodyMedium, color = c.primaryInk)
-                                val subRuleEnum = runCatching { SplitRule.valueOf(item.splitRule) }.getOrDefault(SplitRule.EQUAL)
-                                val label = if (subRuleEnum == SplitRule.IOU) {
-                                    val who = members.firstOrNull { it.id == item.iouDebtorId }?.name ?: "Member"
-                                    "100% $who"
-                                } else "Shared equally"
-                                Text(label, style = MaterialTheme.typography.bodySmall, color = c.secondaryInk)
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = currency.format(item.amountMinor),
-                                    style = TabularAmountStyle,
-                                    color = c.primaryInk
-                                )
-                                IconButton(onClick = { onDeleteSubItem(item) }, modifier = Modifier.size(34.dp)) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Close,
-                                        contentDescription = "Remove line item",
-                                        tint = c.secondaryInk,
-                                        modifier = Modifier.size(16.dp)
-                                    )
+                        Column {
+                            row.subItems.forEachIndexed { idx, item ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .defaultMinSize(minHeight = 52.dp)
+                                        .padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(item.title, style = MaterialTheme.typography.bodyMedium, color = c.labelPrimary)
+                                        val subRuleEnum = runCatching { SplitRule.valueOf(item.splitRule) }.getOrDefault(SplitRule.EQUAL)
+                                        val label = if (subRuleEnum == SplitRule.IOU) {
+                                            val who = members.firstOrNull { it.id == item.iouDebtorId }?.name ?: "Member"
+                                            "100% $who"
+                                        } else "Shared equally"
+                                        Text(label, style = MaterialTheme.typography.bodySmall, color = c.labelSecondary)
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            text = currency.format(item.amountMinor),
+                                            style = TabularAmountStyle,
+                                            color = c.labelPrimary
+                                        )
+                                        IconButton(onClick = { onDeleteSubItem(item) }, modifier = Modifier.size(44.dp)) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Close,
+                                                contentDescription = "Remove line item",
+                                                tint = c.labelSecondary,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                                if (idx < row.subItems.lastIndex) {
+                                    HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
                                 }
                             }
                         }
@@ -570,35 +629,39 @@ fun ExpenseInspectorSheet(
                     ) {
                         Surface(
                             modifier = Modifier
+                                .minimumInteractiveComponentSize()
                                 .clip(RoundedCornerShape(8.dp))
                                 .clickable { subRule = SplitRule.EQUAL },
                             shape = RoundedCornerShape(8.dp),
-                            color = if (subRule == SplitRule.EQUAL) c.accentSoft else c.elevatedCard
+                            color = if (subRule == SplitRule.EQUAL) c.accentSoft else c.bgSecondary,
+                            border = BorderStroke(0.5.dp, if (subRule == SplitRule.EQUAL) c.accentBlue else c.separatorOpaque)
                         ) {
                             Text(
-                                text = "Split All",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (subRule == SplitRule.EQUAL) c.accent else c.secondaryInk,
-                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
+                                text = "Split all",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (subRule == SplitRule.EQUAL) c.accentBlue else c.labelSecondary,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
                         members.forEach { m ->
                             val selected = subRule == SplitRule.IOU && subIouDebtor == m.id
                             Surface(
                                 modifier = Modifier
+                                    .minimumInteractiveComponentSize()
                                     .clip(RoundedCornerShape(8.dp))
                                     .clickable {
                                         subRule = SplitRule.IOU
                                         subIouDebtor = m.id
                                     },
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (selected) c.accentSoft else c.elevatedCard
+                                color = if (selected) c.accentSoft else c.bgSecondary,
+                                border = BorderStroke(0.5.dp, if (selected) c.accentBlue else c.separatorOpaque)
                             ) {
                                 Text(
                                     text = "100% ${m.name}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (selected) c.accent else c.secondaryInk,
-                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp)
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (selected) c.accentBlue else c.labelSecondary,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                 )
                             }
                         }
@@ -611,12 +674,13 @@ fun ExpenseInspectorSheet(
                             subTitle = ""
                             subAmount = ""
                         },
-                        shape = RoundedCornerShape(9.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        modifier = Modifier.defaultMinSize(minHeight = 44.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Add Item", style = MaterialTheme.typography.labelMedium)
+                        Text("Add item", style = MaterialTheme.typography.labelMedium)
                     }
                 }
 
@@ -624,7 +688,7 @@ fun ExpenseInspectorSheet(
                     OutlinedTextField(
                         value = taxText,
                         onValueChange = { taxText = it },
-                        label = { Text("Shared Tax (${currency.symbol})") },
+                        label = { Text("Shared tax (${currency.symbol})") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f)
@@ -632,7 +696,7 @@ fun ExpenseInspectorSheet(
                     OutlinedTextField(
                         value = tipText,
                         onValueChange = { tipText = it },
-                        label = { Text("Shared Tip (${currency.symbol})") },
+                        label = { Text("Shared tip (${currency.symbol})") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.weight(1f)
@@ -640,261 +704,286 @@ fun ExpenseInspectorSheet(
                 }
             }
 
-            HorizontalDivider(color = c.divider)
-            InspectorSectionLabel("Receipt Photo")
-            val receiptPath = row.expense.receiptPath
-            if (receiptPath != null && File(receiptPath).exists()) {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(170.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { showReceiptFullscreen = true },
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, c.divider)
-                ) {
-                    Box(modifier = Modifier.fillMaxSize()) {
-                        AsyncImage(
-                            model = File(receiptPath),
-                            contentDescription = "Attached receipt photo",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                        Row(
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = Color.Black.copy(alpha = 0.65f)
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Icon(Icons.Rounded.ZoomIn, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
-                                    Text("Zoom", style = MaterialTheme.typography.labelSmall, color = Color.White)
-                                }
-                            }
-                            Surface(
-                                modifier = Modifier.clickable(onClick = onRemoveReceipt),
-                                shape = RoundedCornerShape(8.dp),
-                                color = Color.Black.copy(alpha = 0.65f)
-                            ) {
-                                Text(
-                                    text = "Remove",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFFFF6961),
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            } else {
-                OutlinedButton(
-                    onClick = {
-                        photoPicker.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("attach_receipt_button"),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Icon(Icons.Rounded.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text("Attach Receipt Photo (WebP)")
-                }
-            }
+            HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
 
-            HorizontalDivider(color = c.divider)
-            val paidSoFar = row.partialPayments.sumOf { it.amountMinor }
-            val remaining = (row.effectiveAmountMinor - paidSoFar).coerceAtLeast(0L)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                InspectorSectionLabel("Partial Repayments")
-                if (paidSoFar > 0L) {
-                    Text(
-                        text = "Remaining ${currency.format(remaining)}",
-                        style = TabularAmountStyle.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize),
-                        color = c.statusPill(ExpenseStatus.PARTIAL).fg
-                    )
-                }
-            }
-
-            row.partialPayments.forEach { pp ->
-                val who = members.firstOrNull { it.id == pp.fromMemberId }?.name ?: "Member"
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp),
-                    color = c.elevatedCard,
-                    border = BorderStroke(0.75.dp, c.divider)
-                ) {
-                    Row(
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                InspectorSectionLabel("Receipt photo")
+                val receiptPath = row.expense.receiptPath
+                if (receiptPath != null && File(receiptPath).exists()) {
+                    Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                            .height(176.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { showReceiptFullscreen = true },
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, c.separatorOpaque)
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            AsyncImage(
+                                model = File(receiptPath),
+                                contentDescription = "Attached receipt photo",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = c.scrimOverlay
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Icon(Icons.Rounded.ZoomIn, contentDescription = null, tint = c.onScrim, modifier = Modifier.size(14.dp))
+                                        Text("Zoom", style = MaterialTheme.typography.labelMedium, color = c.onScrim)
+                                    }
+                                }
+                                Surface(
+                                    modifier = Modifier.clickable(onClick = onRemoveReceipt),
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = c.scrimOverlay
+                                ) {
+                                    Text(
+                                        text = "Remove",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = c.semanticRed,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = {
+                            photoPicker.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("attach_receipt_button"),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Icon(Icons.Rounded.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Attach receipt photo")
+                    }
+                }
+            }
+
+            HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                val paidSoFar = row.partialPayments.sumOf { it.amountMinor }
+                val remaining = (row.effectiveAmountMinor - paidSoFar).coerceAtLeast(0L)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    InspectorSectionLabel("Partial repayments")
+                    if (paidSoFar > 0L) {
+                        Text(
+                            text = "Remaining ${currency.format(remaining)}",
+                            style = TabularDateStyle,
+                            color = c.accentBlue
+                        )
+                    }
+                }
+
+                if (row.partialPayments.isNotEmpty()) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        color = c.bgSecondary,
+                        border = BorderStroke(0.5.dp, c.separatorOpaque)
                     ) {
                         Column {
-                            Text("$who repaid ${currency.format(pp.amountMinor)}", style = MaterialTheme.typography.bodyMedium, color = c.primaryInk)
+                            row.partialPayments.forEachIndexed { idx, pp ->
+                                val who = members.firstOrNull { it.id == pp.fromMemberId }?.name ?: "Member"
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .defaultMinSize(minHeight = 52.dp)
+                                        .padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column {
+                                        Text("$who repaid ${currency.format(pp.amountMinor)}", style = MaterialTheme.typography.bodyMedium, color = c.labelPrimary)
+                                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            Text(CodecEngine.formatShortDate(pp.dateEpochDay), style = TabularDateStyle, color = c.labelSecondary)
+                                            if (pp.note.isNotBlank()) {
+                                                Text(pp.note, style = MaterialTheme.typography.bodySmall, color = c.labelSecondary)
+                                            }
+                                        }
+                                    }
+                                    IconButton(onClick = { onDeletePartial(pp) }, modifier = Modifier.size(44.dp)) {
+                                        Icon(Icons.Rounded.Close, contentDescription = "Delete partial", tint = c.labelSecondary, modifier = Modifier.size(16.dp))
+                                    }
+                                }
+                                if (idx < row.partialPayments.lastIndex) {
+                                    HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    members.filter { it.id != payerId }.forEach { m ->
+                        val active = m.id == partialFromId
+                        Surface(
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { partialFromId = m.id },
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (active) c.accentSoft else c.bgSecondary,
+                            border = BorderStroke(0.5.dp, if (active) c.accentBlue else c.separatorOpaque)
+                        ) {
                             Text(
-                                "${CodecEngine.formatShortDate(pp.dateEpochDay)} • ${pp.note.ifBlank { "Partial" }}",
-                                style = TabularDateStyle,
-                                color = c.secondaryInk
+                                text = "From ${m.name}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (active) c.accentBlue else c.labelSecondary,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                             )
                         }
-                        IconButton(onClick = { onDeletePartial(pp) }, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Delete partial", tint = c.secondaryInk, modifier = Modifier.size(16.dp))
-                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = partialAmount,
+                        onValueChange = { partialAmount = it },
+                        label = { Text("Amount (${currency.symbol})") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.weight(1f)
+                    )
+                    OutlinedTextField(
+                        value = partialNote,
+                        onValueChange = { partialNote = it },
+                        label = { Text("Note") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1.2f)
+                    )
+                    Button(
+                        onClick = {
+                            val amt = CurrencyCode.parseToMinorUnits(partialAmount) ?: return@Button
+                            onLogPartial(partialFromId, amt, partialNote)
+                            partialAmount = ""
+                            partialNote = ""
+                        },
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = c.accentBlue, contentColor = c.onAccent),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                        elevation = null
+                    ) {
+                        Text("Log", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
 
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                members.filter { it.id != payerId }.forEach { m ->
-                    val active = m.id == partialFromId
-                    Surface(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { partialFromId = m.id },
-                        shape = RoundedCornerShape(8.dp),
-                        color = if (active) c.accentSoft else c.elevatedCard,
-                        border = BorderStroke(0.75.dp, if (active) c.accent else c.divider)
-                    ) {
-                        Text(
-                            text = "From ${m.name}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (active) c.accent else c.secondaryInk,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
-                    }
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = partialAmount,
-                    onValueChange = { partialAmount = it },
-                    label = { Text("Amount (${currency.symbol})") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f)
-                )
-                OutlinedTextField(
-                    value = partialNote,
-                    onValueChange = { partialNote = it },
-                    label = { Text("Note") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1.2f)
-                )
-                Button(
-                    onClick = {
-                        val amt = CurrencyCode.parseToMinorUnits(partialAmount) ?: return@Button
-                        onLogPartial(partialFromId, amt, partialNote)
-                        partialAmount = ""
-                        partialNote = ""
-                    },
-                    shape = RoundedCornerShape(9.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = Color.White),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
-                    elevation = null
+            HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                InspectorSectionLabel("Recurrence and method")
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Log", style = MaterialTheme.typography.labelMedium)
-                }
-            }
-
-            HorizontalDivider(color = c.divider)
-            InspectorSectionLabel("Recurrence & Method")
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                RecurrenceInterval.entries.forEach { rec ->
-                    val active = rec == recurrence
-                    Surface(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { recurrence = rec },
-                        shape = RoundedCornerShape(8.dp),
-                        color = if (active) c.primaryInk else c.elevatedCard
-                    ) {
-                        Text(
-                            text = rec.label,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (active) c.canvas else c.secondaryInk,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
-                    }
-                }
-                if (recurrence != RecurrenceInterval.NONE) {
-                    Surface(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable(onClick = onGenerateNextCycle),
-                        shape = RoundedCornerShape(8.dp),
-                        color = c.accentSoft
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    RecurrenceInterval.entries.forEach { rec ->
+                        val active = rec == recurrence
+                        Surface(
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { recurrence = rec },
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (active) c.labelPrimary else c.bgSecondary,
+                            border = BorderStroke(0.5.dp, if (active) c.labelPrimary else c.separatorOpaque)
                         ) {
-                            Icon(Icons.Rounded.Autorenew, contentDescription = null, tint = c.accent, modifier = Modifier.size(14.dp))
-                            Text("Generate Next Cycle", style = MaterialTheme.typography.labelSmall, color = c.accent)
+                            Text(
+                                text = rec.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (active) c.bgPrimary else c.labelSecondary,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
+                    if (recurrence != RecurrenceInterval.NONE) {
+                        Surface(
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable(onClick = onGenerateNextCycle),
+                            shape = RoundedCornerShape(8.dp),
+                            color = c.accentSoft
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(Icons.Rounded.Autorenew, contentDescription = null, tint = c.accentBlue, modifier = Modifier.size(14.dp))
+                                Text("Generate next cycle", style = MaterialTheme.typography.labelMedium, color = c.accentBlue)
+                            }
                         }
                     }
                 }
-            }
 
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                PaymentMethod.entries.forEach { pm ->
-                    val active = pm == paymentMethod
-                    Surface(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { paymentMethod = pm },
-                        shape = RoundedCornerShape(8.dp),
-                        color = if (active) c.accentSoft else c.elevatedCard,
-                        border = BorderStroke(0.75.dp, if (active) c.accent else c.divider)
-                    ) {
-                        Text(
-                            text = pm.label,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (active) c.accent else c.secondaryInk,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                        )
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PaymentMethod.entries.forEach { pm ->
+                        val active = pm == paymentMethod
+                        Surface(
+                            modifier = Modifier
+                                .minimumInteractiveComponentSize()
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { paymentMethod = pm },
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (active) c.accentSoft else c.bgSecondary,
+                            border = BorderStroke(0.5.dp, if (active) c.accentBlue else c.separatorOpaque)
+                        ) {
+                            Text(
+                                text = pm.label,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (active) c.accentBlue else c.labelSecondary,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            )
+                        }
                     }
                 }
-            }
 
-            OutlinedTextField(
-                value = notes,
-                onValueChange = { notes = it },
-                label = { Text("Notes") },
-                minLines = 2,
-                modifier = Modifier.fillMaxWidth()
-            )
+                OutlinedTextField(
+                    value = notes,
+                    onValueChange = { notes = it },
+                    label = { Text("Notes") },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
 
             if (row.editLogs.isNotEmpty()) {
-                HorizontalDivider(color = c.divider)
-                InspectorSectionLabel("Edit History")
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                HorizontalDivider(thickness = 1.dp, color = c.separatorOpaque)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    InspectorSectionLabel("Edit history")
                     row.editLogs.sortedByDescending { it.timestampMillis }.take(8).forEach { log ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -903,13 +992,13 @@ fun ExpenseInspectorSheet(
                             Text(
                                 text = log.summary,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = c.primaryInk,
+                                color = c.labelPrimary,
                                 modifier = Modifier.weight(1f)
                             )
                             Text(
                                 text = CodecEngine.formatTimestamp(log.timestampMillis),
-                                style = TabularDateStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
-                                color = c.secondaryInk
+                                style = TabularDateStyle,
+                                color = c.labelSecondary
                             )
                         }
                     }
@@ -929,13 +1018,13 @@ private fun InspectorSectionLabel(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = SplitTheme.colors.secondaryInk
+        color = SplitTheme.colors.labelSecondary
     )
 }
 
 @Composable
 private fun PinchZoomReceiptDialog(path: String, onDismiss: () -> Unit) {
+    val c = SplitTheme.colors
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
 
@@ -946,7 +1035,7 @@ private fun PinchZoomReceiptDialog(path: String, onDismiss: () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.94f))
+                .background(c.scrimOverlay)
                 .pointerInput(Unit) {
                     detectTransformGestures { _, pan, zoom, _ ->
                         scale = (scale * zoom).coerceIn(1f, 5f)
@@ -972,11 +1061,12 @@ private fun PinchZoomReceiptDialog(path: String, onDismiss: () -> Unit) {
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = 40.dp, end = 16.dp)
+                    .size(48.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Close,
                     contentDescription = "Close receipt preview",
-                    tint = Color.White
+                    tint = c.onScrim
                 )
             }
         }

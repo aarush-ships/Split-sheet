@@ -1,6 +1,8 @@
 package com.example.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -46,7 +49,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.engine.ExpenseCategory
-import com.example.engine.ExpenseStatus
 import com.example.ui.theme.SplitTheme
 
 @Composable
@@ -61,52 +63,52 @@ fun FloatingBulkBar(
     modifier: Modifier = Modifier
 ) {
     val c = SplitTheme.colors
+    val reducedMotion = SplitTheme.reducedMotion
     var catMenuOpen by remember { mutableStateOf(false) }
 
     AnimatedVisibility(
         visible = selectedCount > 0,
-        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
+        enter = if (reducedMotion) EnterTransition.None else slideInVertically(initialOffsetY = { it }) + fadeIn(),
+        exit = if (reducedMotion) ExitTransition.None else slideOutVertically(targetOffsetY = { it }) + fadeOut(),
         modifier = modifier.navigationBarsPadding()
     ) {
         Surface(
             modifier = Modifier
                 .padding(horizontal = 16.dp, vertical = 12.dp)
                 .testTag("floating_bulk_bar"),
-            shape = RoundedCornerShape(18.dp),
-            color = c.primaryInk.copy(alpha = 0.94f),
-            border = BorderStroke(1.dp, c.divider),
-            shadowElevation = 6.dp
+            shape = RoundedCornerShape(12.dp),
+            color = c.floatingBarBg,
+            border = BorderStroke(0.5.dp, c.separatorOpaque)
         ) {
             Row(
                 modifier = Modifier
                     .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 IconButton(
                     onClick = onClearSelection,
-                    modifier = Modifier.size(36.dp)
+                    modifier = Modifier.size(44.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
                         contentDescription = "Clear selection",
-                        tint = c.canvas,
+                        tint = c.floatingBarFg,
                         modifier = Modifier.size(18.dp)
                     )
                 }
                 Text(
                     text = "$selectedCount",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = c.canvas
+                    fontWeight = FontWeight.SemiBold,
+                    color = c.floatingBarFg
                 )
                 Spacer(Modifier.width(4.dp))
                 BulkPillButton(
                     icon = Icons.Rounded.CheckCircleOutline,
                     label = "Settled",
-                    tint = Color(0xFF5CE08B),
+                    tint = c.semanticGreen,
                     onClick = onMarkSettled,
                     tag = "bulk_mark_settled"
                 )
@@ -114,11 +116,15 @@ fun FloatingBulkBar(
                     BulkPillButton(
                         icon = Icons.Rounded.Category,
                         label = "Category",
-                        tint = c.canvas,
+                        tint = c.floatingBarFg,
                         onClick = { catMenuOpen = true },
                         tag = "bulk_category"
                     )
-                    DropdownMenu(expanded = catMenuOpen, onDismissRequest = { catMenuOpen = false }) {
+                    DropdownMenu(
+                        expanded = catMenuOpen,
+                        onDismissRequest = { catMenuOpen = false },
+                        containerColor = c.bgElevated
+                    ) {
                         ExpenseCategory.entries.forEach { cat ->
                             DropdownMenuItem(
                                 text = { CategoryPill(category = cat) },
@@ -133,21 +139,21 @@ fun FloatingBulkBar(
                 BulkPillButton(
                     icon = Icons.Rounded.Flag,
                     label = "Flag",
-                    tint = Color(0xFFFFB340),
+                    tint = c.semanticOrange,
                     onClick = onFlag,
                     tag = "bulk_flag"
                 )
                 BulkPillButton(
                     icon = Icons.Rounded.IosShare,
                     label = "Export",
-                    tint = c.canvas,
+                    tint = c.floatingBarFg,
                     onClick = onExportSelected,
                     tag = "bulk_export"
                 )
                 BulkPillButton(
                     icon = Icons.Rounded.DeleteOutline,
                     label = "Delete",
-                    tint = c.statusPill(ExpenseStatus.FLAGGED).fg.let { Color(0xFFFF6961) },
+                    tint = c.semanticRed,
                     onClick = onDelete,
                     tag = "bulk_delete"
                 )
@@ -166,12 +172,13 @@ private fun BulkPillButton(
 ) {
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .defaultMinSize(minHeight = 44.dp)
+            .clip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .padding(horizontal = 10.dp, vertical = 10.dp)
             .testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Icon(
             imageVector = icon,

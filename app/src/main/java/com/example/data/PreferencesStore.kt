@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.engine.CurrencyCode
 import com.example.engine.LedgerTab
+import com.example.engine.MemberAvatarStyle
 import com.example.engine.OptionalColumn
 import com.example.engine.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -18,6 +19,7 @@ private val Context.splitSheetPrefs by preferencesDataStore(name = "splitsheet_p
 
 data class UserPrefs(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val memberStyle: MemberAvatarStyle = MemberAvatarStyle.MONOGRAM,
     val defaultCurrency: CurrencyCode = CurrencyCode.INR,
     val activeLedgerId: Long? = null,
     val activeTab: LedgerTab = LedgerTab.ALL,
@@ -29,6 +31,7 @@ class PreferencesStore(private val context: Context) {
 
     private object Keys {
         val theme = stringPreferencesKey("theme_mode")
+        val memberStyle = stringPreferencesKey("member_avatar_style")
         val currency = stringPreferencesKey("default_currency")
         val activeLedgerId = longPreferencesKey("active_ledger_id")
         val activeTab = stringPreferencesKey("active_tab")
@@ -42,6 +45,7 @@ class PreferencesStore(private val context: Context) {
         }.toSet()
         UserPrefs(
             themeMode = runCatching { ThemeMode.valueOf(p[Keys.theme] ?: "") }.getOrDefault(ThemeMode.SYSTEM),
+            memberStyle = runCatching { MemberAvatarStyle.valueOf(p[Keys.memberStyle] ?: "") }.getOrDefault(MemberAvatarStyle.MONOGRAM),
             defaultCurrency = CurrencyCode.fromCode(p[Keys.currency]),
             activeLedgerId = p[Keys.activeLedgerId],
             activeTab = runCatching { LedgerTab.valueOf(p[Keys.activeTab] ?: "") }.getOrDefault(LedgerTab.ALL),
@@ -52,6 +56,10 @@ class PreferencesStore(private val context: Context) {
 
     suspend fun setTheme(mode: ThemeMode) {
         context.splitSheetPrefs.edit { it[Keys.theme] = mode.name }
+    }
+
+    suspend fun setMemberStyle(style: MemberAvatarStyle) {
+        context.splitSheetPrefs.edit { it[Keys.memberStyle] = style.name }
     }
 
     suspend fun setDefaultCurrency(code: CurrencyCode) {

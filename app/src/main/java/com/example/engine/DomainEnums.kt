@@ -202,3 +202,10 @@ enum class PaymentMethod(val label: String) {
     CASH("Cash"),
     BANK("Bank")
 }
+
+enum class MemberAvatarStyle(val label: String, val subtitle: String) {
+    MONOGRAM("Monogram", "Flat tinted circle with initials"),
+    NAME_PILL("Name Pill", "Notion-style label, zero circles"),
+    PHOTO("Photo", "Local photo with monogram fallback"),
+    MINIMAL_RING("Minimal Ring", "Monochrome outline ring")
+}

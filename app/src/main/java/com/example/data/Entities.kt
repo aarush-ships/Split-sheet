@@ -43,7 +43,8 @@ data class MemberEntity(
     val name: String,
     val isSelf: Boolean = false,
     val colorIndex: Int = 0,
-    val upiId: String? = null
+    val upiId: String? = null,
+    val avatarPath: String? = null
 ) {
     fun toRef(): MemberRef = MemberRef(id = id, name = name, isSelf = isSelf, upiId = upiId)
 }

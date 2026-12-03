@@ -284,7 +284,7 @@ object SplitEngine {
             val from = byId[tx.fromMemberId]?.name ?: "Member"
             val to = byId[tx.toMemberId]?.name ?: "Member"
             val upi = byId[tx.toMemberId]?.upiId?.takeIf { it.isNotBlank() }?.let { " (UPI: $it)" } ?: ""
-            sb.append("• $from -> $to: ${currency.format(tx.amountMinor)}$upi\n")
+            sb.append("- $from -> $to: ${currency.format(tx.amountMinor)}$upi\n")
         }
         return sb.toString().trimEnd()
     }

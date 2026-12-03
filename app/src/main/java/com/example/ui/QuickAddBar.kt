@@ -1,6 +1,10 @@
 package com.example.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -10,8 +14,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -22,7 +26,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -31,17 +34,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.ExpensePresetEntity
@@ -57,12 +61,14 @@ fun QuickAddSection(
     members: List<MemberEntity>,
     presets: List<ExpensePresetEntity>,
     currency: CurrencyCode,
+    horizontalPadding: Dp,
     onInputChange: (String) -> Unit,
     onSubmit: () -> Unit,
     onPresetClick: (ExpensePresetEntity) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val c = SplitTheme.colors
+    val reducedMotion = SplitTheme.reducedMotion
     val memberRefs = remember(members) { members.map { it.toRef() } }
     val parsed = remember(input, memberRefs) {
         if (input.isBlank()) null else QuickAddParser.parse(input, memberRefs)
@@ -71,37 +77,31 @@ fun QuickAddSection(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = horizontalPadding),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
-            color = c.elevatedCard,
+            color = c.bgSecondary,
             border = BorderStroke(
                 width = 1.dp,
-                color = if (input.isNotBlank()) c.accent.copy(alpha = 0.45f) else c.divider
+                color = if (input.isNotBlank()) c.accentBlue else c.separatorOpaque
             )
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                    .defaultMinSize(minHeight = 52.dp)
+                    .padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Bolt,
-                    contentDescription = "Quick add",
-                    tint = if (input.isNotBlank()) c.accent else c.secondaryInk,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.width(8.dp))
                 Box(modifier = Modifier.weight(1f)) {
                     if (input.isEmpty()) {
                         Text(
                             text = stringResource(R.string.quick_add_placeholder),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = c.secondaryInk.copy(alpha = 0.72f),
+                            color = c.labelSecondary,
                             maxLines = 1
                         )
                     }
@@ -112,8 +112,8 @@ fun QuickAddSection(
                             .fillMaxWidth()
                             .testTag("quick_add_input"),
                         singleLine = true,
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.primaryInk),
-                        cursorBrush = SolidColor(c.accent),
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.labelPrimary),
+                        cursorBrush = SolidColor(c.accentBlue),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = {
                             if (parsed?.amountMinor != null && parsed.amountMinor > 0L) onSubmit()
@@ -123,13 +123,13 @@ fun QuickAddSection(
                 if (input.isNotEmpty()) {
                     IconButton(
                         onClick = { onInputChange("") },
-                        modifier = Modifier.size(34.dp)
+                        modifier = Modifier.size(44.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = "Clear input",
-                            tint = c.secondaryInk,
-                            modifier = Modifier.size(16.dp)
+                            tint = c.labelSecondary,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
@@ -138,16 +138,17 @@ fun QuickAddSection(
                     onClick = onSubmit,
                     enabled = canSave,
                     modifier = Modifier
-                        .height(34.dp)
+                        .minimumInteractiveComponentSize()
+                        .defaultMinSize(minHeight = 36.dp)
                         .testTag("quick_add_submit_button"),
-                    shape = RoundedCornerShape(9.dp),
+                    shape = RoundedCornerShape(8.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = c.accent,
-                        contentColor = Color.White,
-                        disabledContainerColor = c.divider,
-                        disabledContentColor = c.secondaryInk
+                        containerColor = c.accentBlue,
+                        contentColor = c.onAccent,
+                        disabledContainerColor = c.separatorOpaque,
+                        disabledContentColor = c.labelSecondary
                     ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                     elevation = null
                 ) {
                     Icon(
@@ -165,50 +166,54 @@ fun QuickAddSection(
             }
         }
 
-        AnimatedVisibility(visible = parsed != null) {
+        AnimatedVisibility(
+            visible = parsed != null,
+            enter = if (reducedMotion) EnterTransition.None else fadeIn(),
+            exit = if (reducedMotion) ExitTransition.None else fadeOut()
+        ) {
             parsed?.let { p ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = c.elevatedCard,
-                        border = BorderStroke(0.5.dp, c.divider)
+                        color = c.bgSecondary,
+                        border = BorderStroke(0.5.dp, c.separatorOpaque)
                     ) {
                         Text(
                             text = p.title,
                             style = MaterialTheme.typography.labelMedium,
-                            color = c.primaryInk,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            color = c.labelPrimary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )
                     }
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = if (p.amountMinor != null) c.accentSoft else c.elevatedCard,
-                        border = BorderStroke(0.5.dp, c.divider)
+                        color = if (p.amountMinor != null) c.accentSoft else c.bgSecondary,
+                        border = BorderStroke(0.5.dp, if (p.amountMinor != null) c.accentBlue else c.separatorOpaque)
                     ) {
                         Text(
-                            text = p.amountMinor?.let { currency.format(it) } ?: "Add amount…",
+                            text = p.amountMinor?.let { currency.format(it) } ?: "Add amount",
                             style = TabularAmountStyle.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize),
-                            color = if (p.amountMinor != null) c.accent else c.secondaryInk,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            color = if (p.amountMinor != null) c.accentBlue else c.labelSecondary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                         )
                     }
                     p.payerName?.let { payer ->
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = c.elevatedCard,
-                            border = BorderStroke(0.5.dp, c.divider)
+                            color = c.bgSecondary,
+                            border = BorderStroke(0.5.dp, c.separatorOpaque)
                         ) {
                             Text(
                                 text = "Paid by $payer",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = c.secondaryInk,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                color = c.labelSecondary,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                             )
                         }
                     }
@@ -223,44 +228,45 @@ fun QuickAddSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Quick:",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = c.secondaryInk
+                    text = "Presets",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = c.labelSecondary
                 )
                 presets.forEach { preset ->
                     Surface(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(999.dp))
+                            .minimumInteractiveComponentSize()
+                            .clip(RoundedCornerShape(8.dp))
                             .clickable { onPresetClick(preset) }
                             .testTag("preset_chip_${preset.id}"),
-                        shape = RoundedCornerShape(999.dp),
-                        color = c.elevatedCard,
-                        border = BorderStroke(0.75.dp, c.divider)
+                        shape = RoundedCornerShape(8.dp),
+                        color = c.bgSecondary,
+                        border = BorderStroke(0.5.dp, c.separatorOpaque)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Add,
                                 contentDescription = null,
-                                tint = c.accent,
-                                modifier = Modifier.size(13.dp)
+                                tint = c.accentBlue,
+                                modifier = Modifier.size(14.dp)
                             )
                             Text(
                                 text = preset.title,
                                 style = MaterialTheme.typography.labelMedium,
-                                color = c.primaryInk
+                                color = c.labelPrimary
                             )
                             Text(
                                 text = currency.format(preset.amountMinor),
-                                style = TabularAmountStyle.copy(fontSize = MaterialTheme.typography.labelSmall.fontSize),
-                                color = c.secondaryInk
+                                style = TabularAmountStyle.copy(fontSize = MaterialTheme.typography.labelMedium.fontSize),
+                                color = c.labelSecondary
                             )
                         }
                     }

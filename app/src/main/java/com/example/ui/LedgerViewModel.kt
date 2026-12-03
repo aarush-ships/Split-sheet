@@ -33,6 +33,7 @@ import com.example.engine.ExportPartialPayment
 import com.example.engine.ExportSettlement
 import com.example.engine.ExportSubItem
 import com.example.engine.LedgerTab
+import com.example.engine.MemberAvatarStyle
 import com.example.engine.OptionalColumn
 import com.example.engine.PaymentMethod
 import com.example.engine.QuickAddParser
@@ -196,6 +197,19 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch { prefsStore.setTheme(mode) }
+    }
+
+    fun cycleThemeMode() {
+        val next = when (uiState.value.prefs.themeMode) {
+            ThemeMode.SYSTEM -> ThemeMode.LIGHT
+            ThemeMode.LIGHT -> ThemeMode.DARK
+            ThemeMode.DARK -> ThemeMode.SYSTEM
+        }
+        setThemeMode(next)
+    }
+
+    fun setMemberStyle(style: MemberAvatarStyle) {
+        viewModelScope.launch { prefsStore.setMemberStyle(style) }
     }
 
     fun setDefaultCurrency(code: CurrencyCode) {
@@ -758,9 +772,30 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun attachMemberAvatar(member: MemberEntity, uri: Uri) {
+        viewModelScope.launch {
+            val savedPath = ReceiptStorage.saveAvatarWebP(getApplication(), uri) ?: run {
+                postNotice("Could not process photo")
+                return@launch
+            }
+            ReceiptStorage.deleteIfExists(member.avatarPath)
+            dao.updateMember(member.copy(avatarPath = savedPath))
+            postNotice("Updated photo for ${member.name}")
+        }
+    }
+
+    fun removeMemberAvatar(member: MemberEntity) {
+        viewModelScope.launch {
+            ReceiptStorage.deleteIfExists(member.avatarPath)
+            dao.updateMember(member.copy(avatarPath = null))
+            postNotice("Removed photo for ${member.name}")
+        }
+    }
+
     fun deleteMember(member: MemberEntity) {
         if (member.isSelf || uiState.value.members.size <= 2) return
         viewModelScope.launch {
+            ReceiptStorage.deleteIfExists(member.avatarPath)
             dao.deleteMember(member.id)
             postNotice("Removed ${member.name}")
         }
