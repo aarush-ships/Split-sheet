@@ -1,6 +1,0 @@
-{
-  "name": "SplitSheet",
-  "description": "Offline-first shared expense splitter combining Notion-style tabular clarity with Apple HIG calm.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

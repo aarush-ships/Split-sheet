@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/ic_splitsheet_foreground_1796233564129"
+        android:drawable="@drawable/ic_splitsheet_mark"
         android:gravity="center" />
 </layer-list>
