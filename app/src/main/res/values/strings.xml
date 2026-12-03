@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">SplitSheet</string>
+    <string name="action_settle_up">Settle Up</string>
+    <string name="action_new_expense">New Expense</string>
+    <string name="action_columns">Columns</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_copy_summary">Copy Summary</string>
+    <string name="action_pay_upi">Pay via UPI</string>
+    <string name="quick_add_placeholder">Dinner 1240 paid by Alex 50/50 #dining</string>
+    <string name="empty_ledger_title">No expenses match this view</string>
+    <string name="empty_ledger_subtitle">Add a quick entry above or switch tabs to see other rows.</string>
+</resources>
