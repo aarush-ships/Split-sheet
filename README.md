@@ -10,6 +10,7 @@ An offline-first Android app for flatmates, trips and couples. Every expense liv
 sortable ledger table, and SplitSheet works out exactly who owes whom with the fewest payments.
 
 [![Build APK](https://github.com/aarush-ships/Split-sheet/actions/workflows/build-apk.yml/badge.svg)](https://github.com/aarush-ships/Split-sheet/actions/workflows/build-apk.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Android%208.0%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 
@@ -142,3 +143,6 @@ ledger to load and captures each screen to PNG. In CI the images are committed t
 Every push to `main` runs the tests, renders screenshots, builds the debug APK and publishes it as
 a GitHub Release. Pull requests get the same build with the APK attached as a workflow artifact.
 
+## License
+
+SplitSheet is released under the [MIT License](LICENSE). Copyright (c) 2026 Aarush Gupta.
