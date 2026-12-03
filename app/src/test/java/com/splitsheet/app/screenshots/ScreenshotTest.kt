@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.splitsheet.app.MainActivity
 import com.splitsheet.app.data.SplitSheetDatabase
 import java.io.File
@@ -105,7 +106,8 @@ class ScreenshotTest {
     @Test
     fun b_byPerson() {
         waitForLedger()
-        compose.onNodeWithTag("tab_by_person").performClick()
+        compose.onNodeWithTag("tab_by_person").performScrollTo().performClick()
+        compose.waitForIdle()
         snap("02-by-person")
     }
 
