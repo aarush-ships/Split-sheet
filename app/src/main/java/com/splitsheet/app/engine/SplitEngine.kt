@@ -2,7 +2,6 @@ package com.splitsheet.app.engine
 
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
-import kotlin.math.min
 
 data class MemberRef(
     val id: Long,
@@ -209,33 +208,11 @@ object SplitEngine {
         return delta
     }
 
-    fun simplifyDebts(netBalances: Map<Long, Long>): List<DebtTransfer> {
-        val creditors = mutableListOf<Pair<Long, Long>>()
-        val debtors = mutableListOf<Pair<Long, Long>>()
-
-        for ((id, bal) in netBalances.toSortedMap()) {
-            when {
-                bal > 0L -> creditors.add(id to bal)
-                bal < 0L -> debtors.add(id to -bal)
-            }
+    /** Fewest transfers that zero every balance (exact for groups up to 16 people with a balance). */
+    fun simplifyDebts(netBalances: Map<Long, Long>): List<DebtTransfer> =
+        MinTransfers.plan(netBalances).map {
+            DebtTransfer(fromMemberId = it.from, toMemberId = it.to, amountMinor = it.amountMinor)
         }
-
-        val transfers = mutableListOf<DebtTransfer>()
-        while (creditors.isNotEmpty() && debtors.isNotEmpty()) {
-            creditors.sortWith(compareByDescending<Pair<Long, Long>> { it.second }.thenBy { it.first })
-            debtors.sortWith(compareByDescending<Pair<Long, Long>> { it.second }.thenBy { it.first })
-
-            val (credId, credAmt) = creditors.removeAt(0)
-            val (debtId, debtAmt) = debtors.removeAt(0)
-            val settled = min(credAmt, debtAmt)
-            if (settled > 0L) {
-                transfers.add(DebtTransfer(fromMemberId = debtId, toMemberId = credId, amountMinor = settled))
-            }
-            if (credAmt > settled) creditors.add(credId to (credAmt - settled))
-            if (debtAmt > settled) debtors.add(debtId to (debtAmt - settled))
-        }
-        return transfers
-    }
 
     fun buildPlainEnglishBalance(
         members: List<MemberRef>,

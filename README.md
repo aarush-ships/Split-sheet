@@ -51,7 +51,7 @@ sortable ledger table, and SplitSheet works out exactly who owes whom with the f
 - Partial repayments, recurring expenses (weekly, monthly, yearly) and a full edit history
 
 **Settling up**
-- Debt simplification that reduces the group to the minimum number of transfers
+- Debt simplification that reduces the group to the minimum number of transfers (exact for up to 16 people with a balance; larger groups use a greedy approximation)
 - Plain-English balances ("Riya owes you ₹4,200")
 - One-tap UPI payment links and scannable UPI QR codes
 - Copy a ready-to-send summary for your group chat
