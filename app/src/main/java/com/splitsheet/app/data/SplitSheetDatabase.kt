@@ -19,7 +19,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ExpensePresetEntity::class
     ],
     version = 2,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class SplitSheetDatabase : RoomDatabase() {
     abstract fun dao(): SplitSheetDao
@@ -42,7 +42,8 @@ abstract class SplitSheetDatabase : RoomDatabase() {
                     "splitsheet.db"
                 )
                     .addMigrations(MIGRATION_1_2)
-                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    // No destructive fallback: a missing migration should fail loudly
+                    // in testing, not silently wipe users' ledgers.
                     .build()
                     .also { instance = it }
             }

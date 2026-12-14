@@ -61,6 +61,12 @@ android {
   }
 }
 
+ksp {
+    // Export Room schemas so every database version is recorded in git and
+    // migrations can be written and tested against it. Commit app/schemas/.
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
   implementation(platform(libs.androidx.compose.bom))
   implementation(libs.androidx.activity.compose)
