@@ -25,7 +25,7 @@ abstract class SplitSheetDatabase : RoomDatabase() {
     abstract fun dao(): SplitSheetDao
 
     companion object {
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
+        internal val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE members ADD COLUMN avatarPath TEXT")
             }

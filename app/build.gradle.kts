@@ -49,6 +49,11 @@ android {
   buildFeatures {
     compose = true
   }
+  sourceSets {
+    // Room schema JSONs go in debug assets: Robolectric unit tests read the app's merged
+    // assets (not test assets), and debug-only keeps them out of release APKs.
+    getByName("debug").assets.srcDir("$projectDir/schemas")
+  }
   testOptions {
     unitTests {
       isIncludeAndroidResources = true
@@ -99,4 +104,6 @@ dependencies {
   debugImplementation(libs.androidx.compose.ui.tooling)
   "ksp"(libs.androidx.room.compiler)
   "ksp"(libs.moshi.kotlin.codegen)
+  testImplementation("androidx.room:room-testing:2.7.0")
+  testImplementation("androidx.test:core-ktx:1.6.1")
 }
