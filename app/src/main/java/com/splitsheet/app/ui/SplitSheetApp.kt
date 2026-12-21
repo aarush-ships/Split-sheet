@@ -232,7 +232,9 @@ fun SplitSheetApp(viewModel: LedgerViewModel) {
                             visibleColumns = state.prefs.visibleColumns,
                             horizontalPadding = horizontalPadding,
                             onSelectTab = viewModel::selectTab,
-                            onToggleColumn = viewModel::toggleOptionalColumn
+                            onToggleColumn = viewModel::toggleOptionalColumn,
+                            searchQuery = state.searchQuery,
+                            onSearchQueryChange = viewModel::setSearchQuery
                         )
 
                         if (state.prefs.activeTab == LedgerTab.BY_PERSON) {

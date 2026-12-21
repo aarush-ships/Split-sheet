@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.ReceiptLong
@@ -33,9 +34,11 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.CheckBox
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Splitscreen
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -57,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -103,13 +107,17 @@ fun DatabaseViewToolbar(
     horizontalPadding: Dp,
     onSelectTab: (LedgerTab) -> Unit,
     onToggleColumn: (OptionalColumn) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    searchQuery: String = "",
+    onSearchQueryChange: (String) -> Unit = {}
 ) {
     val c = SplitTheme.colors
     var colMenuExpanded by remember { mutableStateOf(false) }
+    var searchOpen by remember { mutableStateOf(searchQuery.isNotEmpty()) }
 
+    Column(modifier = modifier.fillMaxWidth()) {
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = horizontalPadding),
         verticalAlignment = Alignment.CenterVertically,
@@ -146,6 +154,20 @@ fun DatabaseViewToolbar(
         }
 
         if (activeTab != LedgerTab.SETTLEMENTS) {
+            IconButton(
+                onClick = {
+                    searchOpen = !searchOpen
+                    if (!searchOpen) onSearchQueryChange("")
+                },
+                modifier = Modifier.testTag("search_toggle_button")
+            ) {
+                Icon(
+                    imageVector = if (searchOpen) Icons.Rounded.Close else Icons.Rounded.Search,
+                    contentDescription = if (searchOpen) "Close search" else "Search expenses",
+                    tint = if (searchQuery.isNotEmpty()) c.accentBlue else c.labelSecondary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
             Box {
                 Surface(
                     modifier = Modifier
@@ -198,6 +220,45 @@ fun DatabaseViewToolbar(
                 }
             }
         }
+    }
+
+    if (searchOpen && activeTab != LedgerTab.SETTLEMENTS) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = horizontalPadding, end = horizontalPadding, top = 8.dp),
+            shape = RoundedCornerShape(8.dp),
+            color = c.bgSecondary,
+            border = BorderStroke(0.5.dp, c.separatorOpaque)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(Icons.Rounded.Search, contentDescription = null, tint = c.labelSecondary, modifier = Modifier.size(16.dp))
+                Box(modifier = Modifier.weight(1f)) {
+                    if (searchQuery.isEmpty()) {
+                        Text(
+                            text = "Search title, person, category or note",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = c.labelSecondary
+                        )
+                    }
+                    BasicTextField(
+                        value = searchQuery,
+                        onValueChange = onSearchQueryChange,
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(color = c.labelPrimary),
+                        cursorBrush = SolidColor(c.accentBlue),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("search_field")
+                    )
+                }
+            }
+        }
+    }
     }
 }
 
