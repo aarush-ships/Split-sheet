@@ -39,6 +39,7 @@ sortable ledger table, and SplitSheet works out exactly who owes whom with the f
 - Smart tabs: All, Unsettled, Recurring, Flagged, By Person and Settlements
 - Optional columns for notes, payment method and your personal net impact
 - Multi-select with a floating bulk bar to change status or category, with undo
+- Search across titles, people, categories and notes
 
 **Fast entry**
 - Quick-add bar that understands plain text, e.g. `Dinner 1240 paid by Alex 50/50 #dining`
@@ -142,6 +143,18 @@ ledger to load and captures each screen to PNG. In CI the images are committed t
 
 Every push to `main` runs the tests, renders screenshots, builds the debug APK and publishes it as
 a GitHub Release. Pull requests get the same build with the APK attached as a workflow artifact.
+
+## Docs
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): how the code is laid out and why
+- [DESIGN.md](DESIGN.md): colours and layout rules
+- [SECURITY.md](SECURITY.md): privacy model and how to report a problem
+
+## History
+
+This repo is the one place for SplitSheet. An earlier, separate version lived at
+[aarush-ships/SplitSheet](https://github.com/aarush-ships/SplitSheet). It's archived now; its search
+feature and docs were merged in here.
 
 ## License
 

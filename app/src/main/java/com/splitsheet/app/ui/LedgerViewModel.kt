@@ -32,6 +32,7 @@ import com.splitsheet.app.engine.ExportMember
 import com.splitsheet.app.engine.ExportPartialPayment
 import com.splitsheet.app.engine.ExportSettlement
 import com.splitsheet.app.engine.ExportSubItem
+import com.splitsheet.app.engine.LedgerSearch
 import com.splitsheet.app.engine.LedgerTab
 import com.splitsheet.app.engine.MemberAvatarStyle
 import com.splitsheet.app.engine.OptionalColumn
@@ -88,6 +89,7 @@ data class LedgerUiState(
     val viewUnsettledMinor: Long = 0L,
     val selectedIds: Set<Long> = emptySet(),
     val personFilterId: Long? = null,
+    val searchQuery: String = "",
     val quickInput: String = "",
     val inspectedExpenseId: Long? = null,
     val notice: SnackbarNotice? = null
@@ -108,6 +110,7 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
     private val selectedIdsFlow = MutableStateFlow<Set<Long>>(emptySet())
     private val personFilterFlow = MutableStateFlow<Long?>(null)
     private val quickInputFlow = MutableStateFlow("")
+    private val searchQueryFlow = MutableStateFlow("")
     private val inspectedIdFlow = MutableStateFlow<Long?>(null)
     private val noticeFlow = MutableStateFlow<SnackbarNotice?>(null)
     private val undoStack = ArrayDeque<UndoAction>()
@@ -139,9 +142,9 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
         personFilterFlow,
         quickInputFlow,
         inspectedIdFlow,
-        noticeFlow
-    ) { sel, person, quick, inspected, notice ->
-        EphemeralUi(sel, person, quick, inspected, notice)
+        combine(noticeFlow, searchQueryFlow) { notice, search -> notice to search }
+    ) { sel, person, quick, inspected, noticeAndSearch ->
+        EphemeralUi(sel, person, quick, inspected, noticeAndSearch.first, noticeAndSearch.second)
     }
 
     val uiState: StateFlow<LedgerUiState> = combine(
@@ -165,6 +168,11 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setQuickInput(text: String) {
         quickInputFlow.value = text
+    }
+
+    fun setSearchQuery(query: String) {
+        selectedIdsFlow.value = emptySet()
+        searchQueryFlow.value = query
     }
 
     fun openInspector(expenseId: Long?) {
@@ -1091,6 +1099,21 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
                     SplitPayloadCodec.unpackIds(row.expense.participantIdsPacked).contains(activePersonFilter)
             }
             LedgerTab.SETTLEMENTS -> bundle.expenses
+        }.let { rows ->
+            if (eph.searchQuery.isBlank()) {
+                rows
+            } else {
+                val names = members.associate { it.id to it.name }
+                rows.filter { row ->
+                    LedgerSearch.matches(
+                        query = eph.searchQuery,
+                        title = row.expense.title,
+                        notes = row.expense.notes,
+                        categoryLabel = row.categoryEnum.label,
+                        payerName = names[row.expense.payerId]
+                    )
+                }
+            }
         }
 
         var viewTotal = 0L
@@ -1127,6 +1150,7 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
             viewUnsettledMinor = viewUnsettled.coerceAtLeast(0L),
             selectedIds = eph.selectedIds,
             personFilterId = activePersonFilter,
+            searchQuery = eph.searchQuery,
             quickInput = eph.quickInput,
             inspectedExpenseId = eph.inspectedId,
             notice = eph.notice
@@ -1166,6 +1190,7 @@ class LedgerViewModel(app: Application) : AndroidViewModel(app) {
         val personFilterId: Long?,
         val quickInput: String,
         val inspectedId: Long?,
-        val notice: SnackbarNotice?
+        val notice: SnackbarNotice?,
+        val searchQuery: String
     )
 }

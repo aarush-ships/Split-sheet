@@ -34,7 +34,6 @@ jobs:
 
       - name: Run unit tests and render screenshots
         run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
-        continue-on-error: true
 
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
